@@ -66,8 +66,21 @@ Il ne reste qu'à coller la valeur de `DATABASE_URL` (l'URL Neon pooled) puis **
   | `DJANGO_DB_SSL_REQUIRE` | `1` |
 
 Les migrations et collectstatic tournent automatiquement à chaque déploiement (`build.sh`).
-⚠️ Après le premier déploiement, crée ton superuser admin depuis le shell Render :
-`python manage.py createsuperuser`
+
+### 3. Créer le compte admin (sans Shell)
+
+Ajoute ces variables d'environnement dans Render **avant le premier déploiement** :
+
+```
+DJANGO_SUPERUSER_USERNAME=ton-nom
+DJANGO_SUPERUSER_EMAIL=toi@exemple.fr
+DJANGO_SUPERUSER_PASSWORD=mot-de-passe-fort
+```
+
+Le build crée le superuser automatiquement (idempotent — ignoré s'il existe déjà).
+Une fois ton compte créé, tu peux supprimer ces trois variables de Render.
+
+Alternative avec Shell (si disponible) : `python manage.py createsuperuser`.
 
 ### Notes Neon
 - Neon suspend les bases inactives (offre gratuite) : la première requête peut prendre ~1 s de plus
