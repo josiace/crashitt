@@ -92,7 +92,7 @@ class Simulation(models.Model):
 
     creator_session = models.CharField(max_length=64, blank=True, db_index=True)
     provider_used = models.CharField(max_length=60, blank=True)
-    og_image = models.ImageField(upload_to="og/", blank=True, null=True)
+    og_image_data = models.BinaryField(blank=True, null=True, editable=False)
     view_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 

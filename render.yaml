@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: crashitt
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FERNET_MASTER_KEY
+        generateValue: true
+      - key: DJANGO_DB_SSL_REQUIRE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false   # colle ici l'URL de connexion Neon (pooled)
+      - key: PYTHON_VERSION
+        value: "3.12.14"

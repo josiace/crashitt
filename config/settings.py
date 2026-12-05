@@ -1,10 +1,12 @@
 """
 Paramètres Django — Crash Test.
 Toute la configuration sensible passe par des variables d'environnement (.env).
+En production : Postgres Neon (DATABASE_URL) + Whitenoise (statics) sur Render.
 """
 import os
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -14,7 +16,18 @@ SECRET_KEY = os.getenv(
     "DJANGO_SECRET_KEY", "dev-insecure-change-me-in-production"
 )
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = os.getenv(
+    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com"
+).split(",")
+
+CSRF_TRUSTED_ORIGINS = [
+    origin
+    for origin in os.getenv(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "https://*.onrender.com",
+    ).split(",")
+    if origin
+]
 
 # Clé maîtresse de chiffrement des clés API IA (Fernet).
 # En dev, on dérive depuis SECRET_KEY ; en prod, définir FERNET_MASTER_KEY.
@@ -32,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -60,10 +74,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=os.getenv("DJANGO_DB_SSL_REQUIRE", "0") == "1",
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -82,13 +98,19 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Nombre max de simulations gratuites par visiteur et par jour.
 DAILY_SIMULATION_LIMIT = int(os.getenv("DAILY_SIMULATION_LIMIT", "5"))
 
-# Délai d'expiration d'une simulation en seconde lors de l'appel IA.
+# Délai en secondes lors de l'appel IA.
 AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "45"))
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

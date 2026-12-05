@@ -107,7 +107,8 @@ class SimulationServiceTests(TestCase):
         self.assertEqual(simulation.character_level, 7)
         self.assertEqual(len(simulation.timeline), 5)
         self.assertTrue(Simulation.objects.filter(pk=simulation.pk, slug=simulation.slug).exists())
-        self.assertTrue(simulation.og_image)
+        self.assertTrue(simulation.og_image_data)
+        self.assertGreater(len(simulation.og_image_data), 1000)
 
     @patch("core.services.simulation.call_ai")
     def test_extreme_values_are_clamped(self, mock_call):
@@ -168,6 +169,18 @@ class FlowTests(TestCase):
         response = visitor.get(f"/s/{simulation.slug}/")
         self.assertContains(response, "blurred")
         self.assertContains(response, "Fais ton propre Crash Test")
+
+    @patch("core.services.simulation.call_ai")
+    def test_og_image_served_from_database(self, mock_call):
+        mock_call.return_value = self.AI_RESPONSE
+        client = Client()
+        client.post("/", {"decision": "OG", "age": "30", "income_range": "0-800", "status": "salarie"})
+        simulation = Simulation.objects.latest("pk")
+
+        response = client.get(f"/og/{simulation.slug}.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.assertEqual(client.get("/og/inconnu.png").status_code, 404)
 
     @override_settings(DAILY_SIMULATION_LIMIT=1)
     @patch("core.services.simulation.call_ai")

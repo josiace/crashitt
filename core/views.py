@@ -1,7 +1,9 @@
+import io
 import random
 
 from django.conf import settings
 from django.db.models import F
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -93,6 +95,18 @@ def _create_simulation(request):
 
 
 @require_http_methods(["GET"])
+def og_png(request, slug: str):
+    """Image OpenGraph stockée en base (le disque Render est éphémère)."""
+    simulation = get_object_or_404(Simulation, slug=slug)
+    if not simulation.og_image_data:
+        raise Http404
+    return FileResponse(
+        io.BytesIO(simulation.og_image_data),
+        content_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 def result(request, slug: str):
     simulation = get_object_or_404(Simulation, slug=slug)
     session_key = _ensure_session(request)

@@ -7,9 +7,9 @@
 <meta property="og:description" content="{{ sim.verdict }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ share_url }}">
-{% if sim.og_image %}
-<meta property="og:image" content="{{ sim.og_image.url }}">
-<meta name="twitter:image" content="{{ sim.og_image.url }}">
+{% if sim.og_image_data %}
+<meta property="og:image" content="{% url 'core:og_png' sim.slug %}">
+<meta name="twitter:image" content="{% url 'core:og_png' sim.slug %}">
 {% endif %}
 {% endblock %}
 

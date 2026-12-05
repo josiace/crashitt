@@ -9,6 +9,7 @@ app_name = "core"
 urlpatterns = [
     path("", views.home, name="home"),
     path("s/<slug:slug>/", views.result, name="result"),
+    path("og/<slug:slug>.png", views.og_png, name="og_png"),
 ]
 
 if settings.DEBUG:

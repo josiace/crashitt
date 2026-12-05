@@ -3,8 +3,6 @@ import json
 import secrets
 from datetime import date
 
-from django.core.files.base import ContentFile
-
 from ..models import DailyUsage, Simulation
 from .ai import call_ai
 from .og_image import generate_og_image
@@ -146,9 +144,9 @@ def create_simulation(decision: str, age: int, income_range: str, status: str, s
         provider_used=provider_used,
     )
 
-    image = generate_og_image(simulation)
-    if image:
-        simulation.og_image.save(f"{simulation.slug}.png", ContentFile(image), save=True)
+    # Image OG stockée en base : le disque Render est éphémère, Neon non.
+    simulation.og_image_data = generate_og_image(simulation)
+    simulation.save(update_fields=["og_image_data"])
 
     return simulation
 
