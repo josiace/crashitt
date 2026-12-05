@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ title }} — Crash Test{% endblock %}
+
+{% block content %}
+<section class="error-card">
+    <p class="error-emoji">💥</p>
+    <h1 class="error-title">{{ title }}</h1>
+    <p class="error-message">{{ message }}</p>
+    <a href="/" class="btn btn-primary">← Retour à la maison</a>
+</section>
+{% endblock %}

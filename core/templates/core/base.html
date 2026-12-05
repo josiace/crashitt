@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Crash Test — Ta pire décision financière, simulée{% endblock %}</title>
+
+    {% block og %}
+    <meta property="og:title" content="Crash Test — Ta pire décision financière, simulée">
+    <meta property="og:description" content="Entres ta pire idée, découvre ta vie dans 5 ans. Game Over financier garanti.">
+    <meta property="og:type" content="website">
+    {% endblock %}
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a href="/" class="logo">⚡ CRASH TEST</a>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Crash Test est un jeu. Les montants sont simulés et humoristiques — ne base aucune vraie décision dessus. 💀</p>
+    </footer>
+
+    <script>
+        function fillDecision(text) {
+            document.getElementById("decision-input").value = text;
+            document.getElementById("decision-input").focus();
+        }
+        function randomDecision() {
+            const list = JSON.parse(document.getElementById("random-data").textContent);
+            fillDecision(list[Math.floor(Math.random() * list.length)]);
+        }
+        function copyLink() {
+            navigator.clipboard.writeText(document.getElementById("share-url").value).then(() => {
+                const btn = document.getElementById("copy-btn");
+                btn.textContent = "✅ Copié !";
+                setTimeout(() => { btn.textContent = "🔗 Copier le lien"; }, 2000);
+            });
+        }
+    </script>
+    {% block extra_script %}{% endblock %}
+</body>
+</html>

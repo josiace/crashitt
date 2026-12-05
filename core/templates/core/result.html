@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ sim.share_title }} — Crash Test{% endblock %}
+
+{% block og %}
+<meta property="og:title" content="{{ sim.share_title }}">
+<meta property="og:description" content="{{ sim.verdict }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ share_url }}">
+{% if sim.og_image %}
+<meta property="og:image" content="{{ sim.og_image.url }}">
+<meta name="twitter:image" content="{{ sim.og_image.url }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="result-card">
+    <p class="result-decision">« {{ sim.decision }} »</p>
+
+    <div class="character">
+        <div class="avatar">
+            {% if sim.total_lost < 0 %}👑{% elif sim.hp_percent < 30 %}💀{% elif sim.hp_percent < 60 %}😰{% else %}😎{% endif %}
+        </div>
+        <div class="character-info">
+            <p class="level">NIVEAU {{ sim.character_level }} <span class="muted">/ 20</span></p>
+            <div class="hp-track" aria-label="Santé financière">
+                <div class="hp-result {% if sim.hp_percent < 30 %}hp-low{% elif sim.hp_percent < 60 %}hp-mid{% else %}hp-high{% endif %}" style="width: {{ sim.hp_percent }}%"></div>
+            </div>
+            <p class="muted small">Santé financière après 5 ans : {{ sim.hp_percent }} %</p>
+        </div>
+    </div>
+
+    <div class="total {% if sim.total_lost < 0 %}total-gain{% else %}total-loss{% endif %}">
+        {% if sim.total_lost < 0 %}
+            <p class="total-label">💰 GAIN EXCEPTIONNEL</p>
+            <p class="total-amount">{{ sim.total_lost_display }}</p>
+            <p class="total-sub">en 5 ans — tu es un survivant rare (1/50)</p>
+        {% else %}
+            <p class="total-label">💀 TOTAL PERDU</p>
+            <p class="total-amount">{{ sim.total_lost_display }}</p>
+            <p class="total-sub">en 5 ans</p>
+        {% endif %}
+    </div>
+
+    <p class="verdict">« {{ sim.verdict }} »</p>
+
+    <div class="timeline {% if not is_creator %}blurred{% endif %}">
+        <h2 class="section-title">— Ta vie, année par année —</h2>
+        <ol class="timeline-list">
+            {% for event in sim.timeline %}
+            <li>
+                <span class="year">AN {{ event.year }}</span>
+                <span class="event">{{ event.event }}</span>
+                <span class="balance {% if event.balance < 0 %}neg{% else %}pos{% endif %}">{{ event.balance }} €</span>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+
+    {% if not is_creator %}
+    <div class="teaser-overlay">
+        <p>🔒 La suite de cette vie est cachée</p>
+        <a href="/" class="btn btn-primary">Fais ton propre Crash Test →</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="share-box">
+    {% if is_creator %}
+        <h2 class="section-title">— Partage ton Game Over —</h2>
+        <div class="share-buttons">
+            <a class="btn btn-whatsapp" target="_blank"
+               href="https://wa.me/?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">💬 WhatsApp</a>
+            <a class="btn btn-x" target="_blank"
+               href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&url={{ share_url|urlencode }}">𝕏 Poster</a>
+            <input type="hidden" id="share-url" value="{{ share_url }}">
+            <button type="button" class="btn btn-ghost" id="copy-btn" onclick="copyLink()">🔗 Copier le lien</button>
+        </div>
+    {% else %}
+        <div class="challenge-cta">
+            <p class="challenge-text">Ton ami a ruiné sa vie virtuelle. Tu peux faire pire (ou mieux) ?</p>
+            <a href="/" class="btn btn-primary btn-big">💀 Fais ton propre Crash Test</a>
+        </div>
+    {% endif %}
+    <p class="muted small">👁️ {{ sim.view_count }} vue{{ sim.view_count|pluralize }} sur ce crash</p>
+</section>
+{% endblock %}

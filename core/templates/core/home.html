@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1 class="hero-title">TA PIRE DÉCISION<br>FINANCIÈRE,<br>SIMULÉE.</h1>
+    <p class="hero-sub">Entres ta pire idée. Découvre ta vie dans 5 ans. Partage ton Game Over. 💀</p>
+</section>
+
+<section class="form-card">
+    {% if remaining <= 0 %}
+        <p class="quota-warning">⚠️ Tu as épuisé tes Crash Tests du jour. Reviens demain !</p>
+    {% else %}
+        <p class="quota">🎯 {{ remaining }} Crash Test{{ remaining|pluralize }} restant{{ remaining|pluralize }} aujourd'hui</p>
+    {% endif %}
+
+    <form method="post" action="/" id="sim-form" class="sim-form">
+        {% csrf_token %}
+        {{ form.decision.label_tag }}
+        {{ form.decision }}
+        {{ form.decision.errors }}
+
+        <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="randomDecision()">🎲 Décision random</button>
+        </div>
+
+        <div class="profile-grid">
+            <div>
+                {{ form.age.label_tag }}
+                {{ form.age }}
+            </div>
+            <div>
+                {{ form.income_range.label_tag }}
+                {{ form.income_range }}
+            </div>
+            <div>
+                {{ form.status.label_tag }}
+                {{ form.status }}
+            </div>
+        </div>
+        {{ form.age.errors }} {{ form.income_range.errors }} {{ form.status.errors }}
+
+        <button type="submit" class="btn btn-primary btn-big" id="submit-btn">💀 LANCER LE CRASH TEST</button>
+    </form>
+
+    <div id="loading" class="loading hidden">
+        <div class="hp-bar"><div class="hp-fill"></div></div>
+        <p class="loading-msg" id="loading-msg">Analyse de ta future vie financière...</p>
+    </div>
+</section>
+
+<section class="suggestions">
+    <h2 class="section-title">— Idées de ruine populaires —</h2>
+    <div class="chips">
+        {% for s in suggestions %}
+            <button type="button" class="chip" onclick="fillDecision('{{ s|escapejs }}')">{{ s }}</button>
+        {% endfor %}
+    </div>
+</section>
+
+{{ random_decisions|json_script:"random-data" }}
+{% endblock %}
+
+{% block extra_script %}
+<script>
+    const messages = [
+        "Consultation de ton banquier fantôme...",
+        "Calcul des intérêts composés du drame...",
+        "Interrogation de tes futurs créanciers...",
+        "Simulation des larmes de ton compte...",
+        "Ta vie parallèle se construit..."
+    ];
+    let i = 0;
+    document.getElementById("sim-form").addEventListener("submit", function () {
+        this.classList.add("hidden");
+        const loading = document.getElementById("loading");
+        loading.classList.remove("hidden");
+        setInterval(() => {
+            i = (i + 1) % messages.length;
+            document.getElementById("loading-msg").textContent = messages[i];
+        }, 2500);
+    });
+</script>
+{% endblock %}
